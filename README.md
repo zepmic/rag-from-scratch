@@ -1,0 +1,36 @@
+# rag-from-scratch
+
+A retrieval-augmented generation pipeline written without LangChain or a vector database. Every stage is a small module: loading, chunking, embedding, search, reranking, prompting, evaluation.
+
+## The problem
+
+My other project, a study of tokenized gold (XAUT, PAXG) against spot gold, shows days where the tokens trade away from the gold price. Why the gap does not close right away depends on things written in long documents: redemption minimums, fees, custody terms, attestation reports, and the rules that apply in the EU. Reading all of that for every question is slow, and a language model that answers from memory will happily invent a fee or a minimum.
+
+So the question here is: can a retrieval pipeline answer "what does it cost to redeem PAXG for physical gold?" with a quote from the actual document, and say "not in the documents" when the answer is not there?
+
+## Idea
+
+1. Load the documents (terms, whitepapers, attestation reports, regulation text).
+2. Cut them into chunks.
+3. Turn chunks into vectors and keep them in a numpy matrix.
+4. For a question, find the closest chunks, with keyword search and vector search combined.
+5. Give the best chunks to a language model with the instruction to answer only from them and cite them.
+6. Measure how often the right chunk is found, and how often the answer is grounded.
+
+## Layout
+
+```
+src/rag_from_scratch/   source code
+tests/                  pytest tests
+```
+
+## Status
+
+Work in progress. Built stage by stage, each stage with tests, and the measuring comes before any claim that one setup is better than another.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q
+```
