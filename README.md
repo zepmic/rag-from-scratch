@@ -4,7 +4,7 @@ A retrieval-augmented generation pipeline written without LangChain or a vector 
 
 ## The problem
 
-My other project, a study of tokenized gold (XAUT, PAXG) against spot gold, shows days where the tokens trade away from the gold price. Why the gap does not close right away depends on things written in long documents: redemption minimums, fees, custody terms, attestation reports, and the rules that apply in the EU. Reading all of that for every question is slow, and a language model that answers from memory will happily invent a fee or a minimum.
+My other project, [a study of tokenized gold](https://github.com/zepmic/crypto_analytics) (XAUT, PAXG) against spot gold, shows days where the tokens trade away from the gold price. Why the gap does not close right away depends on things written in long documents: redemption minimums, fees, custody terms, attestation reports, and the rules that apply in the EU. Reading all of that for every question is slow, and a language model that answers from memory will happily invent a fee or a minimum.
 
 So the question here is: can a retrieval pipeline answer "what does it cost to redeem PAXG for physical gold?" with a quote from the actual document, and say "not in the documents" when the answer is not there?
 
