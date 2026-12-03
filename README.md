@@ -28,6 +28,8 @@ tests/                  pytest tests
 
 Work in progress. Built stage by stage, each stage with tests, and the measuring comes before any claim that one setup is better than another.
 
+So far: loading documents from a folder, and chunking their text into overlapping word-based chunks.
+
 ## Development
 
 ```bash
