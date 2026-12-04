@@ -2,7 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from rag_from_scratch.chunking import chunk_documents, chunk_text
+from rag_from_scratch.chunking import (
+    chunk_by_sentences,
+    chunk_documents,
+    chunk_documents_by_sentences,
+    chunk_text,
+    split_into_paragraphs,
+    split_into_sentences,
+)
 from rag_from_scratch.loading import Document
 
 
@@ -62,4 +69,93 @@ def test_chunk_documents_keeps_source_path():
         (Path("terms.txt"), "one two"),
         (Path("terms.txt"), "three four"),
         (Path("notes.md"), "five six"),
+    ]
+
+
+def test_split_into_paragraphs():
+    text = "First paragraph, one sentence.\n\nSecond paragraph.\nStill the same paragraph."
+
+    paragraphs = split_into_paragraphs(text)
+
+    assert paragraphs == [
+        "First paragraph, one sentence.",
+        "Second paragraph.\nStill the same paragraph.",
+    ]
+
+
+def test_split_into_paragraphs_ignores_extra_blank_lines():
+    text = "One.\n\n\n\nTwo."
+
+    assert split_into_paragraphs(text) == ["One.", "Two."]
+
+
+def test_split_into_sentences():
+    text = "Fees are due monthly. Redemption needs ten units! Is that clear?"
+
+    sentences = split_into_sentences(text)
+
+    assert sentences == [
+        "Fees are due monthly.",
+        "Redemption needs ten units!",
+        "Is that clear?",
+    ]
+
+
+def test_chunk_by_sentences_keeps_sentences_whole():
+    text = "Fees are due monthly. Redemption needs ten units. Custody is in London."
+
+    chunks = chunk_by_sentences(text, max_words=5)
+
+    assert chunks == [
+        "Fees are due monthly.",
+        "Redemption needs ten units.",
+        "Custody is in London.",
+    ]
+
+
+def test_chunk_by_sentences_groups_short_sentences():
+    text = "Fees are due. Custody is safe."
+
+    chunks = chunk_by_sentences(text, max_words=10)
+
+    assert chunks == ["Fees are due. Custody is safe."]
+
+
+def test_chunk_by_sentences_does_not_mix_paragraphs():
+    text = "Fees are due.\n\nCustody is safe."
+
+    chunks = chunk_by_sentences(text, max_words=10)
+
+    assert chunks == ["Fees are due.", "Custody is safe."]
+
+
+def test_chunk_by_sentences_keeps_long_sentence_as_its_own_chunk():
+    text = "This single sentence has more than three words in it."
+
+    chunks = chunk_by_sentences(text, max_words=3)
+
+    assert chunks == ["This single sentence has more than three words in it."]
+
+
+def test_chunk_by_sentences_empty_string():
+    assert chunk_by_sentences("", max_words=5) == []
+
+
+def test_chunk_by_sentences_rejects_invalid_max_words():
+    with pytest.raises(ValueError):
+        chunk_by_sentences("one two", max_words=0)
+
+
+def test_chunk_documents_by_sentences_keeps_source_path():
+    documents = [
+        Document(path=Path("terms.txt"), text="Fees are due. Custody is safe."),
+        Document(path=Path("notes.md"), text="Redemption needs ten units."),
+    ]
+
+    chunks = chunk_documents_by_sentences(documents, max_words=4)
+
+    assert [(chunk.source, chunk.text) for chunk in chunks] == [
+        (Path("terms.txt"), "Fees are due."),
+        (Path("terms.txt"), "Custody is safe."),
+        (Path("notes.md"), "Redemption needs ten units."),
     ]
