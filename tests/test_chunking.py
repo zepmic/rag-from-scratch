@@ -7,6 +7,7 @@ from rag_from_scratch.chunking import (
     chunk_documents,
     chunk_documents_by_sentences,
     chunk_text,
+    find_section_headings,
     split_into_paragraphs,
     split_into_sentences,
 )
@@ -70,6 +71,51 @@ def test_chunk_documents_keeps_source_path():
         (Path("terms.txt"), "three four"),
         (Path("notes.md"), "five six"),
     ]
+
+
+def test_chunk_documents_numbers_chunks_per_document():
+    documents = [
+        Document(path=Path("terms.txt"), text="one two three four"),
+        Document(path=Path("notes.md"), text="five six"),
+    ]
+
+    chunks = chunk_documents(documents, chunk_size=2)
+
+    assert [chunk.position for chunk in chunks] == [0, 1, 0]
+
+
+def test_find_section_headings():
+    text = "Intro text.\n\n# Fees\nFees are due monthly.\n\n## Redemption\nTen units minimum."
+
+    headings = find_section_headings(text)
+
+    assert headings == [(2, "Fees"), (8, "Redemption")]
+
+
+def test_find_section_headings_without_headings():
+    assert find_section_headings("Just plain text, no headings.") == []
+
+
+def test_chunk_documents_tags_chunks_with_section_heading():
+    documents = [
+        Document(
+            path=Path("terms.md"),
+            text="# Fees\nFees are due every month without exception.\n\n"
+            "# Redemption\nTen units are the redemption minimum right now.",
+        )
+    ]
+
+    chunks = chunk_documents(documents, chunk_size=6)
+
+    assert [chunk.heading for chunk in chunks] == ["Fees", "Fees", "Redemption", "Redemption"]
+
+
+def test_chunk_documents_heading_is_none_without_headings():
+    documents = [Document(path=Path("terms.txt"), text="one two three four")]
+
+    chunks = chunk_documents(documents, chunk_size=2)
+
+    assert [chunk.heading for chunk in chunks] == [None, None]
 
 
 def test_split_into_paragraphs():
@@ -159,3 +205,27 @@ def test_chunk_documents_by_sentences_keeps_source_path():
         (Path("terms.txt"), "Custody is safe."),
         (Path("notes.md"), "Redemption needs ten units."),
     ]
+
+
+def test_chunk_documents_by_sentences_numbers_chunks_per_document():
+    documents = [
+        Document(path=Path("terms.txt"), text="Fees are due. Custody is safe."),
+        Document(path=Path("notes.md"), text="Redemption needs ten units."),
+    ]
+
+    chunks = chunk_documents_by_sentences(documents, max_words=4)
+
+    assert [chunk.position for chunk in chunks] == [0, 1, 0]
+
+
+def test_chunk_documents_by_sentences_tags_chunks_with_section_heading():
+    documents = [
+        Document(
+            path=Path("terms.md"),
+            text="# Fees\nFees are due monthly.\n\n# Redemption\nTen units are required.",
+        )
+    ]
+
+    chunks = chunk_documents_by_sentences(documents, max_words=10)
+
+    assert [chunk.heading for chunk in chunks] == ["Fees", "Redemption"]
