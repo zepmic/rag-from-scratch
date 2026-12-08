@@ -28,7 +28,7 @@ tests/                  pytest tests
 
 Work in progress. Built stage by stage, each stage with tests, and the measuring comes before any claim that one setup is better than another.
 
-So far: loading documents from a folder, chunking their text into overlapping word-based chunks or by paragraph and sentence, each chunk keeping its source file, its position in the document, and the markdown heading of the section it came from. Chunks can be turned into vectors through an embedder; a hash-based embedder with no model stands in for tests.
+So far: loading documents from a folder, chunking their text into overlapping word-based chunks or by paragraph and sentence, each chunk keeping its source file, its position in the document, and the markdown heading of the section it came from. Chunks can be turned into vectors through an embedder; a hash-based embedder with no model stands in for tests, and a sentence-transformers embedder caches each text's vector on disk so it is not re-encoded on a later run.
 
 ## Development
 
