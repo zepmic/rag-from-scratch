@@ -68,3 +68,19 @@ def test_search_handles_zero_vector_query_without_division_error():
 def test_build_rejects_mismatched_chunks_and_vectors():
     with pytest.raises(ValueError):
         VectorIndex(chunks=[_chunk("a")], vectors=np.zeros((2, 4)))
+
+
+def test_saved_index_loads_with_the_same_chunks_and_results(tmp_path):
+    chunks = [
+        Chunk(source=Path("a.md"), text="red apples", position=0, heading="Fruit"),
+        Chunk(source=Path("b.md"), text="blue boats", position=0),
+    ]
+    embedder = HashEmbedder()
+    index = VectorIndex.build(chunks, embedder)
+    index.save(tmp_path / "index")
+
+    loaded = VectorIndex.load(tmp_path / "index")
+
+    query = embedder.embed(["red apples"])[0]
+    assert loaded.chunks == chunks
+    assert loaded.search(query, top_k=2) == index.search(query, top_k=2)

@@ -1,6 +1,8 @@
 """Keep chunk vectors in a numpy matrix and find the closest ones to a query."""
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -30,6 +32,23 @@ class VectorIndex:
         """Embed each chunk's text and store the resulting vectors."""
         vectors = embedder.embed([chunk.text for chunk in chunks])
         return cls(chunks, vectors)
+
+    def save(self, folder: str | Path) -> None:
+        """Write the vectors to vectors.npz and the chunks to chunks.json in folder."""
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        np.savez(folder / "vectors.npz", vectors=self.vectors)
+        records = [{**asdict(chunk), "source": str(chunk.source)} for chunk in self.chunks]
+        (folder / "chunks.json").write_text(json.dumps(records), encoding="utf-8")
+
+    @classmethod
+    def load(cls, folder: str | Path) -> "VectorIndex":
+        """Read an index written by save."""
+        folder = Path(folder)
+        records = json.loads((folder / "chunks.json").read_text(encoding="utf-8"))
+        chunks = [Chunk(**{**record, "source": Path(record["source"])}) for record in records]
+        with np.load(folder / "vectors.npz") as data:
+            return cls(chunks, data["vectors"])
 
     def search(self, query_vector: np.ndarray, top_k: int) -> list[ScoredChunk]:
         """Return up to top_k chunks with the highest cosine similarity to query_vector,
