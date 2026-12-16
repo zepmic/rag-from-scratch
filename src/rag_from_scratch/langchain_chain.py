@@ -27,3 +27,10 @@ def build_chain(retriever: BaseRetriever, model: BaseChatModel) -> Runnable:
     """A chain that takes a question string and returns the model's answer as a string."""
     inputs = {"context": retriever | format_context, "question": RunnablePassthrough()}
     return inputs | PROMPT | model | StrOutputParser()
+
+
+def anthropic_model(name: str = "claude-sonnet-5-5", **kwargs) -> BaseChatModel:
+    """A ChatAnthropic model, imported lazily so langchain-anthropic stays optional."""
+    from langchain_anthropic import ChatAnthropic
+
+    return ChatAnthropic(model=name, **kwargs)
