@@ -1,6 +1,6 @@
 # rag-from-scratch
 
-A retrieval-augmented generation pipeline whose core is written without a framework or a vector database, with a LangChain version next to it for comparison. Every stage is a small module: loading, chunking, embedding, search, reranking, prompting, evaluation.
+A retrieval-augmented generation pipeline whose core is written without a framework or a vector database, with a LangChain version next to it to show which parts a framework takes over and which parts stay manual. Every stage is a small module: loading, chunking, embedding, search, reranking, prompting, evaluation.
 
 ## The problem
 
@@ -23,6 +23,19 @@ So the question here is: can a retrieval pipeline answer "what does it cost to r
 src/rag_from_scratch/   source code
 tests/                  pytest tests
 ```
+
+## LangChain and the own version
+
+The own version does every step by hand: it reads the files, cuts the text into chunks, calls the embedder, keeps the vectors in a numpy matrix and ranks chunks by cosine similarity. Saving and loading the index is also written here. Only numpy is needed for this part.
+
+The LangChain modules (all named `langchain_*`) take over the plumbing:
+
+- Chunking: `RecursiveCharacterTextSplitter` replaces the own chunking. It counts characters, not words, and does not keep the markdown heading of a chunk.
+- Storage and search: `InMemoryVectorStore` replaces the numpy matrix and the cosine search.
+- Prompt and answer: `ChatPromptTemplate`, a chat model and `StrOutputParser` are joined with `|` into one chain that goes from a question to an answer string.
+- Model: `ChatAnthropic` is created by `anthropic_model()`, so the chain does not need to know which provider it talks to.
+
+Two things still come from the own code in the LangChain version: loading the documents, and the embedder, which a small adapter (`LangChainEmbeddings`) hands to LangChain. The own code never imports LangChain, so the core runs without the `langchain` extra.
 
 ## Status
 
