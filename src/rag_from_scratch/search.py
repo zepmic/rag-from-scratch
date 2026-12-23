@@ -53,12 +53,12 @@ class VectorIndex:
     def search(self, query_vector: np.ndarray, top_k: int) -> list[ScoredChunk]:
         """Return up to top_k chunks with the highest cosine similarity to query_vector,
         ordered from most to least similar."""
-        scores = _cosine_similarity(self.vectors, query_vector)
+        scores = cosine_similarity(self.vectors, query_vector)
         order = np.argsort(-scores)[:top_k]
         return [ScoredChunk(chunk=self.chunks[i], score=float(scores[i])) for i in order]
 
 
-def _cosine_similarity(vectors: np.ndarray, query_vector: np.ndarray) -> np.ndarray:
+def cosine_similarity(vectors: np.ndarray, query_vector: np.ndarray) -> np.ndarray:
     """Cosine similarity between each row of vectors and query_vector, 0 where either is zero."""
     norms = np.linalg.norm(vectors, axis=1) * np.linalg.norm(query_vector)
     dot = vectors @ query_vector
