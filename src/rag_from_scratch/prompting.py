@@ -2,10 +2,12 @@
 
 from rag_from_scratch.search import ScoredChunk
 
+NOT_IN_DOCUMENTS = "not in the documents"
+
 RULES = (
     "Answer the question using only the numbered sources below, not your own knowledge. "
     "After each statement, cite the sources it comes from by their number, like [1]. "
-    'If the sources do not contain the answer, say "not in the documents".'
+    f'If the sources do not contain the answer, say "{NOT_IN_DOCUMENTS}".'
 )
 
 
