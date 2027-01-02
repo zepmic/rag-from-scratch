@@ -24,6 +24,16 @@ src/rag_from_scratch/   source code
 tests/                  pytest tests
 ```
 
+## Usage
+
+```bash
+pip install -e ".[embeddings,llm]"
+export ANTHROPIC_API_KEY=...
+python -m rag_from_scratch FOLDER "question"
+```
+
+This indexes the `.txt`, `.md` and `.pdf` files in `FOLDER` (PDF needs the `pdf` extra), finds chunks with hybrid search and prints the model's answer with the sources it cites. Embeddings are cached in `.rag_cache/`. `--top-k` sets how many chunks the model gets. `--rerank` reorders the hits with a cross-encoder (`rerank` extra), and `--min-score` then answers "not in the documents" without calling the model when no chunk reaches that score. The same steps are available in code as `Pipeline.from_folder(...)` and `ask(question)`.
+
 ## LangChain and the own version
 
 The own version does every step by hand: it reads the files, cuts the text into chunks, calls the embedder, keeps the vectors in a numpy matrix and ranks chunks by cosine similarity. Saving and loading the index is also written here. Only numpy is needed for this part.
